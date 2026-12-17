@@ -15,6 +15,7 @@ import {
   Upload,
 } from "lucide-react";
 import type { PageContext } from "../components/layout/AppLayout";
+import { logout } from "../api/auth";
 
 type Choice = {
   id: string;
@@ -51,6 +52,12 @@ export function SettingsPage() {
 
     setSelectedFileName(file.name);
     showDemoNotice();
+  }
+
+  async function handleLogout() {
+    try { await logout(); } catch { /* локальная сессия всё равно очищается */ }
+    localStorage.removeItem("tlearn-demo-session");
+    navigate("/login", { replace: true });
   }
 
   function handleResetProgress() {
@@ -161,7 +168,7 @@ export function SettingsPage() {
         <button className="reset-action" onClick={handleResetProgress}>
           <RefreshCw /> Сбросить прогресс словаря
         </button>
-        <button className="logout-action" onClick={() => navigate("/login")}>
+        <button className="logout-action" onClick={handleLogout}>
           <LogOut /> Выйти из аккаунта
         </button>
       </section>

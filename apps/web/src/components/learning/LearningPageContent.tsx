@@ -1,50 +1,43 @@
-import { useState } from "react";
-import {
-  ArrowLeftRight,
-  Bookmark,
-  CheckCheck,
-  CheckCircle2,
-  ChevronDown,
-  CloudOff,
-  Eye,
-  EyeOff,
-  Lightbulb,
-  RefreshCw,
-  RotateCcw,
-  Volume2,
-} from "lucide-react";
-import { sampleWord, ruEnWord } from "../../data/mockData";
+import { useMemo, useState } from "react";
+import { ArrowLeftRight, Bookmark, CheckCircle2, ChevronDown, Eye, EyeOff, Lightbulb, RotateCcw, Volume2 } from "lucide-react";
 import { GlossarySheet } from "../vocabulary/GlossarySheet";
 import type { PageContext } from "../layout/AppLayout";
+import { applyCardAnswer, getNextLearningCard, initialLearningCards, type CardDirection, type LearningCard } from "../../data/learningCards";
 
-type Props = {
-  onComplete: () => void;
-  showDemoNotice: PageContext["showDemoNotice"];
-};
+type Props = { onComplete: () => void; showDemoNotice: PageContext["showDemoNotice"] };
+
+const typeLabels: Record<LearningCard["type"], string> = { NOUN: "СУЩЕСТВИТЕЛЬНОЕ", ADJECTIVE: "ПРИЛАГАТЕЛЬНОЕ", VERB: "ГЛАГОЛ", ADVERB: "НАРЕЧИЕ" };
 
 export function LearningPageContent({ onComplete, showDemoNotice }: Props) {
-  const [isReverseDirection, setIsReverseDirection] = useState(false);
-  const [isTranslationVisible, setIsTranslationVisible] = useState(true);
-  const [isOfflineDemo, setIsOfflineDemo] = useState(false);
+  const [cards, setCards] = useState(initialLearningCards);
+  const [currentCardId, setCurrentCardId] = useState<number | null>(() => getNextLearningCard(initialLearningCards)?.id ?? null);
+  const [direction, setDirection] = useState<CardDirection>("EN_RU");
+  const [isTranslationVisible, setIsTranslationVisible] = useState(false);
   const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
   const [activeVocabularyId, setActiveVocabularyId] = useState("it");
   const [activeVocabularyName, setActiveVocabularyName] = useState("IT & Engineering");
   const [isWordSaved, setIsWordSaved] = useState(false);
-  const [cardNumber, setCardNumber] = useState(13);
 
-  function showNextCard() {
-    if (cardNumber >= 20) {
-      onComplete();
-      return;
-    }
+  const currentCard = useMemo(() => cards.find(card => card.id === currentCardId) ?? null, [cards, currentCardId]);
+  const learnedCount = cards.filter(card => card.status === "LEARNED").length;
+  const completedCount = cards.filter(card => card.status !== "NEW").length;
+  const rotationCount = cards.filter(card => card.status === "ROTATION").length;
 
-    setCardNumber((currentNumber) => currentNumber + 1);
-    setIsTranslationVisible(!isReverseDirection);
+  function selectNextCard(updatedCards: LearningCard[]) {
+    const nextCard = getNextLearningCard(updatedCards);
+    if (!nextCard) { setCurrentCardId(null); onComplete(); return; }
+    setCurrentCardId(nextCard.id);
+    // Новые карточки всегда EN → RU. Направление повторения выбирается случайно.
+    setDirection(nextCard.status === "NEW" ? "EN_RU" : Math.random() < 0.5 ? "EN_RU" : "RU_EN");
+    setIsTranslationVisible(false);
+    setIsWordSaved(false);
   }
 
-  function changeDirection() {
-    setIsReverseDirection((currentDirection) => !currentDirection);
-    setIsTranslationVisible(false);
+  function answer(action: "KNOW" | "UNKNOWN" | "REMEMBERED" | "FORGOT") {
+    if (!currentCard) return;
+    const updatedCards = applyCardAnswer(cards, currentCard.id, action);
+    setCards(updatedCards);
+    selectNextCard(updatedCards);
   }
 
   function selectVocabulary(id: string, name: string) {
@@ -52,152 +45,63 @@ export function LearningPageContent({ onComplete, showDemoNotice }: Props) {
     setActiveVocabularyName(name);
   }
 
-  return (
-    <main className="page learning-page">
-      <div className="learning-topline">
-        <button className="vocab-chip" onClick={() => setIsGlossaryOpen(true)}>
-          <span>▣</span>
-          <b>{activeVocabularyName}</b>
-          <ChevronDown size={18} />
-        </button>
-        <button className="streak-chip">♨ 14</button>
-      </div>
+  if (!currentCard) return <main className="page"><h2>На сегодня карточек больше нет</h2><p>Все доступные слова обработаны. Карточки повторения появятся, когда наступит время.</p></main>;
 
-      {isOfflineDemo && (
-        <div className="offline-banner">
-          <CloudOff />
-          <div>
-            <b>Демонстрационный офлайн-режим</b>
-            <span>Так будет выглядеть экран без подключения к сети</span>
-          </div>
-          <strong>Демо</strong>
-        </div>
-      )}
+  const isNewCard = currentCard.status === "NEW";
+  const isEnglishToRussian = direction === "EN_RU";
+  const primaryText = isNewCard ? "Я уже знаю это слово" : "Запомнил";
+  const secondaryText = isNewCard ? "Я не знал этого слова" : "Не запомнил";
 
-      <div className="learning-progress-row">
-        <div className="progress-track">
-          <span style={{ width: `${(cardNumber / 20) * 100}%` }} />
-        </div>
-        <b>{isReverseDirection ? "14 из 25 слов" : `${cardNumber} / 20`}</b>
-        <button className="direction-chip" onClick={changeDirection}>
-          <ArrowLeftRight size={19} />
-          {isReverseDirection ? "RU → EN" : "EN ⇄ RU"}
-        </button>
-      </div>
+  return <main className="page learning-page">
+    <div className="learning-topline">
+      <button className="vocab-chip" onClick={() => setIsGlossaryOpen(true)}><span>▣</span><b>{activeVocabularyName}</b><ChevronDown size={18} /></button>
+      <span className="streak-chip">Выучено: {learnedCount}</span>
+    </div>
 
-      {!isReverseDirection ? (
-        <section className="word-card">
-          <div className="word-card-head">
-            <span className="word-type">ПРИЛАГАТЕЛЬНОЕ</span>
-            <button className="hide-button" onClick={() => setIsTranslationVisible((visible) => !visible)}>
-              {isTranslationVisible ? <EyeOff /> : <Eye />}
-              {isTranslationVisible ? "Скрыть" : "Показать"}
-            </button>
-          </div>
-
-          <div className="word-title-row">
-            <h1>{sampleWord.word}</h1>
-            <button className="audio-button" aria-label="Воспроизвести произношение" onClick={showDemoNotice}>
-              <Volume2 />
-            </button>
-          </div>
-          <p className="transcription">{sampleWord.transcription} <i>•</i> US / UK</p>
-
-          {isTranslationVisible && (
-            <>
-              <div className="meaning-block">
-                <h3>ОСНОВНОЕ ЗНАЧЕНИЕ</h3>
-                <p>{sampleWord.translation}</p>
-              </div>
-              <div className="context-block">
-                <h3>▣ КОНТЕКСТ ИСПОЛЬЗОВАНИЯ</h3>
-                <p>A <mark>resilient</mark> network architecture handles failures seamlessly.</p>
-                <em>«{sampleWord.exampleTranslation}»</em>
-              </div>
-              <div className="word-category">▣ {sampleWord.category} • {sampleWord.topic}</div>
-            </>
-          )}
-        </section>
-      ) : (
-        <section className="reverse-card">
-          <div className="reverse-card-head">
-            <span>文A&nbsp; ПЕРЕВОД НА АНГЛИЙСКИЙ • СУЩЕСТВИТЕЛЬНОЕ</span>
-            <button onClick={() => setIsWordSaved((saved) => !saved)} aria-label="Сохранить слово">
-              <Bookmark fill={isWordSaved ? "currentColor" : "none"} />
-            </button>
-          </div>
-          <h3>ЗНАЧЕНИЕ НА РУССКОМ</h3>
-          <h1>{ruEnWord.translation}</h1>
-          <p className="reverse-description">{ruEnWord.description}</p>
-          <p className="self-check-hint">
-            Вспомните английский термин и нажмите кнопку для самопроверки
-          </p>
-
-          {isTranslationVisible ? (
-            <div className="revealed-word">
-              <b>{ruEnWord.word}</b>
-              <span>{ruEnWord.transcription}</span>
-            </div>
-          ) : (
-            <button className="reveal-word" onClick={() => setIsTranslationVisible(true)}>
-              <Eye /> Показать английское слово и транскрипцию
-            </button>
-          )}
-        </section>
-      )}
-
-      <div className="learning-actions">
-        {isReverseDirection && (
-          <button className="known-word" onClick={showNextCard}>
-            <CheckCircle2 /> Я уже знаю это слово (убрать из ротации)
-          </button>
-        )}
-        <button className="action-forgot" onClick={showNextCard}>
-          <RotateCcw />
-          <span>Не запомнил</span>
-          <small>в ротацию 5 мин</small>
-        </button>
-        <button className="action-remembered" onClick={showNextCard}>
-          <CheckCircle2 />
-          <span>Запомнил</span>
-          <small>следующий этап</small>
-        </button>
-      </div>
-
-      {isReverseDirection && (
-        <>
-          <section className="tip-card">
-            <div><Lightbulb /></div>
-            <article>
-              <h2>Совет по интервальному повторению</h2>
-              <p>
-                Обратные карточки (RU → EN) развивают активный словарный запас и
-                помогают вспоминать слова в разговоре.
-              </p>
-            </article>
-          </section>
-          <div className="sync-status">
-            <RefreshCw />
-            <div>
-              <b>Пример статуса синхронизации</b>
-              <span>Реальное сохранение появится после подключения Backend</span>
-            </div>
-            <CheckCheck />
-          </div>
-        </>
-      )}
-
-      <button className="offline-toggle" onClick={() => setIsOfflineDemo((value) => !value)}>
-        {isOfflineDemo ? "Показать онлайн-режим" : "Демо: включить офлайн-режим"}
+    <div className="learning-progress-row">
+      <div className="progress-track"><span style={{ width: `${(completedCount / cards.length) * 100}%` }} /></div>
+      <b>{completedCount} / {cards.length}</b>
+      <button className="direction-chip" onClick={() => setDirection(isEnglishToRussian ? "RU_EN" : "EN_RU")} disabled={isNewCard} title={isNewCard ? "Новые карточки всегда EN → RU" : "Изменить направление"}>
+        <ArrowLeftRight size={19} />{isEnglishToRussian ? "EN → RU" : "RU → EN"}
       </button>
+    </div>
 
-      <GlossarySheet
-        open={isGlossaryOpen}
-        activeId={activeVocabularyId}
-        onClose={() => setIsGlossaryOpen(false)}
-        onSelect={selectVocabulary}
-        onDemoAction={showDemoNotice}
-      />
-    </main>
-  );
+    <section className={isEnglishToRussian ? "word-card" : "reverse-card"}>
+      <div className={isEnglishToRussian ? "word-card-head" : "reverse-card-head"}>
+        <span className="word-type">{typeLabels[currentCard.type]}{!isNewCard && ` • ЭТАП ${currentCard.stage}/8`}</span>
+        <button className="hide-button" onClick={() => setIsTranslationVisible(value => !value)}>{isTranslationVisible ? <EyeOff /> : <Eye />}{isTranslationVisible ? "Скрыть" : "Показать"}</button>
+      </div>
+
+      {isEnglishToRussian ? <>
+        <div className="word-title-row"><h1>{currentCard.word}</h1><button className="audio-button" aria-label="Воспроизвести произношение" onClick={showDemoNotice}><Volume2 /></button></div>
+        <p className="transcription">{currentCard.transcription} <i>•</i> US / UK</p>
+        {isTranslationVisible && <div className="meaning-block"><h3>ПЕРЕВОД</h3><p>{currentCard.translation}</p></div>}
+      </> : <>
+        <div className="reverse-card-head"><span>ПЕРЕВОД НА АНГЛИЙСКИЙ</span><button onClick={() => setIsWordSaved(value => !value)} aria-label="Сохранить слово"><Bookmark fill={isWordSaved ? "currentColor" : "none"} /></button></div>
+        <h3>ЗНАЧЕНИЕ НА РУССКОМ</h3><h1>{currentCard.translation}</h1>
+        {isTranslationVisible ? <div className="revealed-word"><b>{currentCard.word}</b><span>{currentCard.transcription}</span></div> : <button className="reveal-word" onClick={() => setIsTranslationVisible(true)}><Eye /> Показать английское слово</button>}
+      </>}
+
+      {isTranslationVisible && <div className="context-block"><h3>ПРИМЕР</h3><p>{currentCard.example}</p><em>«{currentCard.exampleTranslation}»</em></div>}
+      <div className="word-category">▣ {activeVocabularyName} • {currentCard.topic}</div>
+      <div className="card-edge-actions" aria-label="Быстрый ответ по карточке">
+        <button type="button" onClick={() => answer(isNewCard ? "UNKNOWN" : "FORGOT")} aria-label={isNewCard ? "Не знал это слово" : "Не запомнил слово"} title={isNewCard ? "Не знал" : "Не запомнил"}>←</button>
+        <button type="button" onClick={() => answer(isNewCard ? "KNOW" : "REMEMBERED")} aria-label={isNewCard ? "Уже знаю это слово" : "Запомнил слово"} title={isNewCard ? "Уже знаю" : "Запомнил"}>→</button>
+      </div>
+    </section>
+
+    <div className="learning-actions">
+      {isNewCard ? <>
+        <button className="action-remembered" onClick={() => answer("KNOW")}><CheckCircle2 />{primaryText}</button>
+        <button className="action-forgot" onClick={() => answer("UNKNOWN")}><RotateCcw /><span>{secondaryText}</span><small>добавить в повторение</small></button>
+      </> : <>
+        <button className="action-forgot" onClick={() => answer("FORGOT")}><RotateCcw /><span>{secondaryText}</span><small>повтор через 5 мин. / 1 час</small></button>
+        <button className="action-remembered" onClick={() => answer("REMEMBERED")}><CheckCircle2 /><span>{primaryText}</span><small>следующий этап</small></button>
+      </>}
+    </div>
+
+    {!isNewCard && <section className="tip-card"><div><Lightbulb /></div><article><h2>Интервальное повторение</h2><p>В ротации сейчас {rotationCount} слов. Если слово не вспомнили, оно вернётся в очередь через короткий интервал.</p></article></section>}
+
+    <GlossarySheet open={isGlossaryOpen} activeId={activeVocabularyId} onClose={() => setIsGlossaryOpen(false)} onSelect={selectVocabulary} onDemoAction={showDemoNotice} />
+  </main>;
 }
