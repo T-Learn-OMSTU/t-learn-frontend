@@ -1,23 +1,32 @@
-const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+import { ApiError, createApiClient, isApiError, type ApiRequestOptions } from "@t-learn/shared";
+
+export const WEB_TOKEN_KEY = "tlearn-access-token";
+export const WEB_TOKEN_EXPIRES_AT_KEY = "tlearn-token-expires-at";
+export const WEB_DEMO_SESSION_KEY = "tlearn-demo-session";
+
+export function clearWebSession() {
+  localStorage.removeItem(WEB_TOKEN_KEY);
+  localStorage.removeItem(WEB_TOKEN_EXPIRES_AT_KEY);
+  localStorage.removeItem(WEB_DEMO_SESSION_KEY);
+}
+
+export const apiClient = createApiClient({
+  baseUrl: import.meta.env.VITE_API_URL || "",
+  getToken: () => localStorage.getItem(WEB_TOKEN_KEY),
+  onUnauthorized: () => {
+    clearWebSession();
+    if (window.location.pathname !== "/login" && window.location.pathname !== "/verify") {
+      window.location.replace("/login");
+    }
+  },
+});
 
 export function isApiConfigured() {
-  return API_URL.length > 0;
+  return apiClient.isConfigured();
 }
 
-export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  if (!API_URL) throw new Error("Не задан адрес Backend. Укажите VITE_API_URL в apps/web/.env.local");
-
-  const token = localStorage.getItem("tlearn-access-token");
-  const headers = new Headers(options.headers);
-  headers.set("Content-Type", "application/json");
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-
-  const response = await fetch(`${API_URL}${path}`, { ...options, headers });
-  if (response.status === 204) return undefined as T;
-
-  const body = await response.json().catch(() => null) as { message?: string; code?: string } | null;
-  if (!response.ok) {
-    throw new Error(body?.message || `Ошибка Backend (${response.status})`);
-  }
-  return body as T;
+export function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  return apiClient.request<T>(path, options);
 }
+
+export { ApiError, isApiError };

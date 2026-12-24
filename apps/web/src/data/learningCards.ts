@@ -1,11 +1,13 @@
-export type CardDirection = "EN_RU" | "RU_EN";
+import type { CardDirection, LearningAction, WordType } from "@t-learn/shared";
+
+export type { CardDirection, LearningAction, WordType };
 export type LearningStatus = "NEW" | "ROTATION" | "KNOWN" | "LEARNED";
 export type LearningCard = {
   id: number;
   word: string;
   transcription: string;
   translation: string;
-  type: "NOUN" | "ADJECTIVE" | "VERB" | "ADVERB";
+  type: WordType;
   example: string;
   exampleTranslation: string;
   topic: string;
@@ -38,7 +40,7 @@ export function getNextLearningCard(cards: LearningCard[], now = Date.now()) {
   return cards.find(card => card.status === "NEW") ?? null;
 }
 
-export function applyCardAnswer(cards: LearningCard[], cardId: number, action: "KNOW" | "UNKNOWN" | "REMEMBERED" | "FORGOT") {
+export function applyCardAnswer(cards: LearningCard[], cardId: number, action: LearningAction) {
   const now = Date.now();
   return cards.map(card => {
     if (card.id !== cardId) return card;

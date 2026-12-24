@@ -1,5 +1,5 @@
 {
-  "name": "@t-practicum/web",
+  "name": "@t-learn/web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,6 +10,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@t-learn/shared": "workspace:*",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -1,9 +1,19 @@
 {
-  "name": "@t-practicum/shared",
+  "name": "@t-learn/shared",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "exports": {
-    "./*": "./src/*.ts"
+    ".": "./src/index.ts",
+    "./api": "./src/api/index.ts",
+    "./api/schema": "./src/api/schema.d.ts"
+  },
+  "scripts": {
+    "api:generate": "node scripts/generate-api-types.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.8.0"
   }
 }

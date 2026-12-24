@@ -6,7 +6,7 @@ import { applyCardAnswer, getNextLearningCard, initialLearningCards, type CardDi
 
 type Props = { onComplete: () => void; showDemoNotice: PageContext["showDemoNotice"] };
 
-const typeLabels: Record<LearningCard["type"], string> = { NOUN: "СУЩЕСТВИТЕЛЬНОЕ", ADJECTIVE: "ПРИЛАГАТЕЛЬНОЕ", VERB: "ГЛАГОЛ", ADVERB: "НАРЕЧИЕ" };
+const typeLabels: Record<LearningCard["type"], string> = { NOUN: "СУЩЕСТВИТЕЛЬНОЕ", ADJECTIVE: "ПРИЛАГАТЕЛЬНОЕ", VERB: "ГЛАГОЛ", PRONOUN: "МЕСТОИМЕНИЕ", ADVERB: "НАРЕЧИЕ" };
 
 export function LearningPageContent({ onComplete, showDemoNotice }: Props) {
   const [cards, setCards] = useState(initialLearningCards);
