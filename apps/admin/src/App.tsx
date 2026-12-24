@@ -4,7 +4,7 @@ function Home() {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-6 py-10">
       <header className="flex items-center justify-between">
-        <p className="text-sm font-semibold tracking-wide text-slate-500">T-PRACTICUM</p>
+        <p className="text-sm font-semibold tracking-wide text-slate-500">T-LEARN</p>
         <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
           Admin Panel
         </span>

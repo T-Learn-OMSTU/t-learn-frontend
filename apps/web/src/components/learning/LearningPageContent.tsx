@@ -26,6 +26,7 @@ const typeLabels: Record<LearningCard["type"], string> = {
   NOUN: "СУЩЕСТВИТЕЛЬНОЕ",
   ADJECTIVE: "ПРИЛАГАТЕЛЬНОЕ",
   VERB: "ГЛАГОЛ",
+  PRONOUN: "МЕСТОИМЕНИЕ",
   ADVERB: "НАРЕЧИЕ",
 };
 
