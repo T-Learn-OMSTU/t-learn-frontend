@@ -1,20 +1,37 @@
 {
-  "name": "t-practicum-frontend",
+  "name": "t-learn-frontend",
   "private": true,
   "version": "0.1.0",
+  "type": "module",
   "packageManager": "pnpm@10.0.0",
   "scripts": {
-    "dev:web": "pnpm --filter @t-practicum/web dev",
-    "dev:admin": "pnpm --filter @t-practicum/admin dev",
+    "dev:web": "pnpm --filter @t-learn/web dev",
+    "dev:admin": "pnpm --filter @t-learn/admin dev",
+    "api:generate": "pnpm --filter @t-learn/shared api:generate",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint"
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "typescript": "^5.7.3",
-    "eslint": "^9.19.0",
     "@eslint/js": "^9.19.0",
+    "@playwright/test": "^1.51.0",
+    "@types/node": "^22.13.0",
+    "eslint": "^9.19.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^15.14.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.7.3",
     "typescript-eslint": "^8.22.0",
-    "globals": "^15.14.0"
+    "vitest": "^3.0.9"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

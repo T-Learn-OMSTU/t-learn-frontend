@@ -1,5 +1,5 @@
 {
-  "name": "@t-practicum/web",
+  "name": "@t-learn/web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,13 +7,17 @@
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@t-learn/shared": "workspace:*",
+    "@tanstack/react-query": "^5.66.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.5"
+    "react-router-dom": "^7.1.5",
+    "zustand": "^5.0.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
