@@ -1,25 +1,25 @@
-import { apiRequest, isApiConfigured } from "./client";
+import { createAuthApi, type SendOtpResponse, type VerifyResponse } from "@t-learn/shared";
+import { apiClient, clearWebSession, isApiConfigured, WEB_TOKEN_KEY } from "./client";
 
-export type SendOtpResult = { requestId: string; expiresIn: number; retryAfter: number };
-export type VerifyOtpResult = { accessToken: string; tokenType: "Bearer"; expiresIn: number };
+export type SendOtpResult = SendOtpResponse;
+export type VerifyOtpResult = VerifyResponse;
 
-export async function sendOtp(email: string): Promise<SendOtpResult> {
-  return apiRequest<SendOtpResult>("/api/v1/auth/send", {
-    method: "POST",
-    body: JSON.stringify({ email }),
-  });
+const authApi = createAuthApi(apiClient);
+
+export function sendOtp(email: string): Promise<SendOtpResponse> {
+  return authApi.sendOtp({ email });
 }
 
-export async function verifyOtp(requestId: string, code: string): Promise<VerifyOtpResult> {
-  return apiRequest<VerifyOtpResult>("/api/v1/auth/verify", {
-    method: "POST",
-    body: JSON.stringify({ requestId, code }),
-  });
+export function verifyOtp(requestId: string, code: string): Promise<VerifyResponse> {
+  return authApi.verifyOtp({ requestId, code });
 }
 
-export async function logout() {
-  if (isApiConfigured() && localStorage.getItem("tlearn-access-token")) {
-    await apiRequest<void>("/api/v1/auth/logout", { method: "POST" });
+export async function logout(): Promise<void> {
+  try {
+    if (isApiConfigured() && localStorage.getItem(WEB_TOKEN_KEY)) {
+      await authApi.logout();
+    }
+  } finally {
+    clearWebSession();
   }
-  localStorage.removeItem("tlearn-access-token");
 }

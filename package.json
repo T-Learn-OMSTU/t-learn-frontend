@@ -1,12 +1,13 @@
 {
-  "name": "t-practicum-frontend",
+  "name": "t-learn-frontend",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "packageManager": "pnpm@10.0.0",
   "scripts": {
-    "dev:web": "pnpm --filter @t-practicum/web dev",
-    "dev:admin": "pnpm --filter @t-practicum/admin dev",
+    "dev:web": "pnpm --filter @t-learn/web dev",
+    "dev:admin": "pnpm --filter @t-learn/admin dev",
+    "api:generate": "pnpm --filter @t-learn/shared api:generate",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
