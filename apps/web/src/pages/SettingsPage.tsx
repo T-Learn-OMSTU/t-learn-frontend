@@ -55,7 +55,11 @@ export function SettingsPage() {
   }
 
   async function handleLogout() {
-    try { await logout(); } catch { /* локальная сессия всё равно очищается */ }
+    try {
+      await logout();
+    } catch {
+      /* локальная сессия всё равно очищается */
+    }
     localStorage.removeItem("tlearn-demo-session");
     navigate("/login", { replace: true });
   }
@@ -70,13 +74,17 @@ export function SettingsPage() {
       <section className="profile-card surface">
         <div className="avatar">ИС</div>
         <div>
-          <h2>Настройки <span>PRO</span></h2>
+          <h2>
+            Настройки <span>PRO</span>
+          </h2>
           <p>ivan.smirnov@company.com</p>
         </div>
         <ClipboardList />
       </section>
 
-      <h2 className="settings-section-title"><BookMarked /> УПРАВЛЕНИЕ СЛОВАРЯМИ</h2>
+      <h2 className="settings-section-title">
+        <BookMarked /> УПРАВЛЕНИЕ СЛОВАРЯМИ
+      </h2>
       <section className="settings-card surface">
         <small>Активный словарь</small>
         <h3>IT & Engineering</h3>
@@ -111,7 +119,9 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <h2 className="settings-section-title"><Award /> РЕЖИМ ОБУЧЕНИЯ</h2>
+      <h2 className="settings-section-title">
+        <Award /> РЕЖИМ ОБУЧЕНИЯ
+      </h2>
       <section className="settings-card surface">
         <div className="setting-row">
           <div>
@@ -147,7 +157,9 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <h2 className="settings-section-title"><Palette /> ОФОРМЛЕНИЕ</h2>
+      <h2 className="settings-section-title">
+        <Palette /> ОФОРМЛЕНИЕ
+      </h2>
       <section className="settings-card surface">
         <b>Тема интерфейса</b>
         <div className="theme-options">
@@ -157,13 +169,18 @@ export function SettingsPage() {
           <button className={theme === "dark" ? "selected" : ""} onClick={() => setTheme("dark")}>
             <Moon /> Тёмная
           </button>
-          <button className={theme === "system" ? "selected" : ""} onClick={() => setTheme("system")}>
+          <button
+            className={theme === "system" ? "selected" : ""}
+            onClick={() => setTheme("system")}
+          >
             <Monitor /> Системная
           </button>
         </div>
       </section>
 
-      <h2 className="settings-section-title danger-title"><Shield /> АККАУНТ И ДАННЫЕ</h2>
+      <h2 className="settings-section-title danger-title">
+        <Shield /> АККАУНТ И ДАННЫЕ
+      </h2>
       <section className="settings-card surface">
         <button className="reset-action" onClick={handleResetProgress}>
           <RefreshCw /> Сбросить прогресс словаря

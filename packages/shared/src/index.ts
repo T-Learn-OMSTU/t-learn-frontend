@@ -1,4 +1,4 @@
-export type UserRole = 'user' | 'moderator' | 'admin';
+export type UserRole = "user" | "moderator" | "admin";
 
 export interface Vocabulary {
   id: number;
@@ -12,7 +12,7 @@ export interface Word {
   word: string;
   translation: string;
   transcription: string;
-  type: 'noun' | 'adjective' | 'verb' | 'pronoun' | 'adverb';
+  type: "noun" | "adjective" | "verb" | "pronoun" | "adverb";
 }
 
-export type LearningCardKind = 'new' | 'review-en-ru' | 'review-ru-en';
+export type LearningCardKind = "new" | "review-en-ru" | "review-ru-en";

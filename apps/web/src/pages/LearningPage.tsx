@@ -5,8 +5,10 @@ import { LearningPageContent } from "../components/learning/LearningPageContent"
 import { LearningComplete } from "../components/learning/LearningComplete";
 
 export function LearningPage() {
-  const [complete,setComplete]=useState(false);
+  const [complete, setComplete] = useState(false);
   const { showDemoNotice } = useOutletContext<PageContext>();
   if (complete) return <LearningComplete onBack={() => setComplete(false)} />;
-  return <LearningPageContent onComplete={() => setComplete(true)} showDemoNotice={showDemoNotice} />;
+  return (
+    <LearningPageContent onComplete={() => setComplete(true)} showDemoNotice={showDemoNotice} />
+  );
 }
