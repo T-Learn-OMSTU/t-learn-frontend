@@ -1,4 +1,5 @@
 import type { ApiClient } from "./client";
+import { API_ENDPOINTS } from "./paths";
 import type { SendOtpRequest, SendOtpResponse, VerifyRequest, VerifyResponse } from "./types";
 
 export interface AuthApi {
@@ -10,9 +11,9 @@ export interface AuthApi {
 export function createAuthApi(client: ApiClient): AuthApi {
   return {
     sendOtp: (payload) =>
-      client.post<SendOtpResponse>("/api/v1/auth/send", payload, { skipAuth: true }),
+      client.post<SendOtpResponse>(API_ENDPOINTS.auth.sendOtp, payload, { skipAuth: true }),
     verifyOtp: (payload) =>
-      client.post<VerifyResponse>("/api/v1/auth/verify", payload, { skipAuth: true }),
-    logout: () => client.post<void>("/api/v1/auth/logout", undefined, { responseType: "void" }),
+      client.post<VerifyResponse>(API_ENDPOINTS.auth.verifyOtp, payload, { skipAuth: true }),
+    logout: () => client.post<void>(API_ENDPOINTS.auth.logout, undefined, { responseType: "void" }),
   };
 }

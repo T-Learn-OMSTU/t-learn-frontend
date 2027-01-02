@@ -8,6 +8,7 @@
     "dev:web": "pnpm --filter @t-learn/web dev",
     "dev:admin": "pnpm --filter @t-learn/admin dev",
     "api:generate": "pnpm --filter @t-learn/shared api:generate",
+    "api:check": "pnpm --filter @t-learn/shared api:check",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",

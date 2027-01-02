@@ -1,32 +1,33 @@
-import { ApiError, createApiClient, isApiError, type ApiRequestOptions } from "@t-learn/shared";
+import {
+  ApiError,
+  createApiClient,
+  createTokenStore,
+  isApiError,
+  type ApiRequestOptions,
+} from "@t-learn/shared";
 
 export const ADMIN_TOKEN_KEY = "tlearn-admin-access-token";
 export const ADMIN_TOKEN_EXPIRES_AT_KEY = "tlearn-admin-token-expires-at";
 
+const adminTokenStore = createTokenStore({
+  tokenKey: ADMIN_TOKEN_KEY,
+  expiresAtKey: ADMIN_TOKEN_EXPIRES_AT_KEY,
+});
+
 export function clearAdminSession() {
-  localStorage.removeItem(ADMIN_TOKEN_KEY);
-  localStorage.removeItem(ADMIN_TOKEN_EXPIRES_AT_KEY);
+  adminTokenStore.clear();
 }
 
 export function setAdminSession(accessToken: string, expiresInSeconds: number) {
-  localStorage.setItem(ADMIN_TOKEN_KEY, accessToken);
-  localStorage.setItem(ADMIN_TOKEN_EXPIRES_AT_KEY, String(Date.now() + expiresInSeconds * 1000));
+  adminTokenStore.setToken(accessToken, expiresInSeconds);
 }
 
 export function getAdminToken(now = Date.now()): string | null {
-  const token = localStorage.getItem(ADMIN_TOKEN_KEY);
-  if (!token) return null;
+  return adminTokenStore.getToken(now);
+}
 
-  const expiresAtRaw = localStorage.getItem(ADMIN_TOKEN_EXPIRES_AT_KEY);
-  if (expiresAtRaw !== null) {
-    const expiresAt = Number(expiresAtRaw);
-    if (!Number.isFinite(expiresAt) || now >= expiresAt) {
-      clearAdminSession();
-      return null;
-    }
-  }
-
-  return token;
+export function resetAdminTokenCache() {
+  adminTokenStore.invalidateCache();
 }
 
 export const adminApiClient = createApiClient({

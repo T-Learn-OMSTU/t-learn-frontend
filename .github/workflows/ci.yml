@@ -37,6 +37,21 @@ jobs:
       - name: Format check
         run: pnpm format:check
 
+  api-types:
+    name: OpenAPI Types Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: T-Learn-OMSTU/t-learn-backend
+          ref: develop
+          path: .backend-spec
+          sparse-checkout: api/openapi.bundled.yaml
+      - uses: ./.github/actions/setup
+      - name: Verify generated OpenAPI types
+        run: pnpm api:check .backend-spec/api/openapi.bundled.yaml
+
   test:
     name: Unit Tests
     runs-on: ubuntu-latest

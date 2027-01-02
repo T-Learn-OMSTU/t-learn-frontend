@@ -1,12 +1,22 @@
-import { ApiError, createApiClient, isApiError, type ApiRequestOptions } from "@t-learn/shared";
+import {
+  ApiError,
+  createApiClient,
+  createTokenStore,
+  isApiError,
+  type ApiRequestOptions,
+} from "@t-learn/shared";
 
 export const WEB_TOKEN_KEY = "tlearn-access-token";
 export const WEB_TOKEN_EXPIRES_AT_KEY = "tlearn-token-expires-at";
 export const WEB_DEMO_SESSION_KEY = "tlearn-demo-session";
 
+const webTokenStore = createTokenStore({
+  tokenKey: WEB_TOKEN_KEY,
+  expiresAtKey: WEB_TOKEN_EXPIRES_AT_KEY,
+});
+
 export function clearWebToken() {
-  localStorage.removeItem(WEB_TOKEN_KEY);
-  localStorage.removeItem(WEB_TOKEN_EXPIRES_AT_KEY);
+  webTokenStore.clear();
 }
 
 export function clearWebSession() {
@@ -15,24 +25,15 @@ export function clearWebSession() {
 }
 
 export function setWebSession(accessToken: string, expiresInSeconds: number) {
-  localStorage.setItem(WEB_TOKEN_KEY, accessToken);
-  localStorage.setItem(WEB_TOKEN_EXPIRES_AT_KEY, String(Date.now() + expiresInSeconds * 1000));
+  webTokenStore.setToken(accessToken, expiresInSeconds);
 }
 
 export function getWebToken(now = Date.now()): string | null {
-  const token = localStorage.getItem(WEB_TOKEN_KEY);
-  if (!token) return null;
+  return webTokenStore.getToken(now);
+}
 
-  const expiresAtRaw = localStorage.getItem(WEB_TOKEN_EXPIRES_AT_KEY);
-  if (expiresAtRaw !== null) {
-    const expiresAt = Number(expiresAtRaw);
-    if (!Number.isFinite(expiresAt) || now >= expiresAt) {
-      clearWebToken();
-      return null;
-    }
-  }
-
-  return token;
+export function resetWebTokenCache() {
+  webTokenStore.invalidateCache();
 }
 
 export const apiClient = createApiClient({
