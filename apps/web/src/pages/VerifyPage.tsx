@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
-import { isApiConfigured } from "../api/client";
+import { isApiConfigured, setWebSession, WEB_DEMO_SESSION_KEY } from "../api/client";
 import { sendOtp, verifyOtp } from "../api/auth";
 
 const DEMO_CODE = "171717";
@@ -48,16 +48,12 @@ export function VerifyPage() {
     try {
       if (demoMode) {
         if (code !== DEMO_CODE) throw new Error("Для демонстрации используйте код 171717");
-        localStorage.setItem("tlearn-demo-session", "true");
+        localStorage.setItem(WEB_DEMO_SESSION_KEY, "true");
       } else {
         const requestId = sessionStorage.getItem("tlearn-otp-request-id");
         if (!requestId) throw new Error("Не найден запрос кода. Вернитесь и запросите код заново.");
         const result = await verifyOtp(requestId, code);
-        localStorage.setItem("tlearn-access-token", result.accessToken);
-        localStorage.setItem(
-          "tlearn-token-expires-at",
-          String(Date.now() + result.expiresIn * 1000),
-        );
+        setWebSession(result.accessToken, result.expiresIn);
       }
       navigate("/learn", { replace: true });
     } catch (requestError) {
