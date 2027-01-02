@@ -1,5 +1,5 @@
 import { createAuthApi, type SendOtpResponse, type VerifyResponse } from "@t-learn/shared";
-import { adminApiClient, ADMIN_TOKEN_KEY, clearAdminSession, isAdminApiConfigured } from "./client";
+import { adminApiClient, clearAdminSession, getAdminToken, isAdminApiConfigured } from "./client";
 
 const authApi = createAuthApi(adminApiClient);
 
@@ -13,7 +13,7 @@ export function verifyAdminOtp(requestId: string, code: string): Promise<VerifyR
 
 export async function adminLogout(): Promise<void> {
   try {
-    if (isAdminApiConfigured() && localStorage.getItem(ADMIN_TOKEN_KEY)) {
+    if (isAdminApiConfigured() && getAdminToken()) {
       await authApi.logout();
     }
   } finally {

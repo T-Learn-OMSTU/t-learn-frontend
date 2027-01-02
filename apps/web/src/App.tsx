@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { getWebToken, WEB_DEMO_SESSION_KEY } from "./api/client";
 import { AppLayout } from "./components/layout/AppLayout";
 import { LoginPage } from "./pages/LoginPage";
 import { VerifyPage } from "./pages/VerifyPage";
@@ -7,11 +8,8 @@ import { StatisticsPage } from "./pages/StatisticsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
-  const token = localStorage.getItem("tlearn-access-token");
-  const demoSession = localStorage.getItem("tlearn-demo-session") === "true";
-  const expiresAt = Number(localStorage.getItem("tlearn-token-expires-at") || 0);
-  const tokenIsValid = Boolean(token) && (!expiresAt || Date.now() < expiresAt);
-  return tokenIsValid || demoSession ? children : <Navigate to="/login" replace />;
+  const demoSession = localStorage.getItem(WEB_DEMO_SESSION_KEY) === "true";
+  return Boolean(getWebToken()) || demoSession ? children : <Navigate to="/login" replace />;
 }
 
 export default function App() {

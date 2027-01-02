@@ -8,9 +8,30 @@ export function clearAdminSession() {
   localStorage.removeItem(ADMIN_TOKEN_EXPIRES_AT_KEY);
 }
 
+export function setAdminSession(accessToken: string, expiresInSeconds: number) {
+  localStorage.setItem(ADMIN_TOKEN_KEY, accessToken);
+  localStorage.setItem(ADMIN_TOKEN_EXPIRES_AT_KEY, String(Date.now() + expiresInSeconds * 1000));
+}
+
+export function getAdminToken(now = Date.now()): string | null {
+  const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (!token) return null;
+
+  const expiresAtRaw = localStorage.getItem(ADMIN_TOKEN_EXPIRES_AT_KEY);
+  if (expiresAtRaw !== null) {
+    const expiresAt = Number(expiresAtRaw);
+    if (!Number.isFinite(expiresAt) || now >= expiresAt) {
+      clearAdminSession();
+      return null;
+    }
+  }
+
+  return token;
+}
+
 export const adminApiClient = createApiClient({
   baseUrl: import.meta.env.VITE_API_URL || "",
-  getToken: () => localStorage.getItem(ADMIN_TOKEN_KEY),
+  getToken: () => getAdminToken(),
   onUnauthorized: () => {
     clearAdminSession();
     if (window.location.pathname !== "/login") {
